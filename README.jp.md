@@ -2,6 +2,8 @@
 
 ローカルファーストのブラウザ AI 写真編集ツール：RAW、AI マスク、本格的なカラーグレーディング、クリエイティブエフェクト、画像スタッキング。
 
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.jp.md)
+
 <div align="center">
   <img src="static/icon.png" width="112" alt="InspiCrete PhotoEffect アプリアイコン">
   <h1>InspiCrete PhotoEffect</h1>
