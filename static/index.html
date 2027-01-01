@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdf8ff">
+  <meta name="description" content="InspiCrete PhotoEffect — 支持 RAW 的本地 Lightroom 风格工作台：AI 与手动蒙版、HDR、可拖动光源、色调曲线、色彩分级、混色器、图片堆栈与像素效果。">
+  <title>InspiCrete PhotoEffect — v27.0101 -Alvin</title>
+  <link rel="icon" href="/static/icon.png" type="image/png">
+  <link rel="stylesheet" href="/static/fonts/fonts.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ───────────────────────── Top app bar ───────────────────────── -->
+    <header class="top-bar">
+      <div class="brand" aria-label="InspiCrete PhotoEffect v27.0101 -Alvin">
+        <div class="brand-lockup">
+          <div class="brand-title-row">
+            <span class="brand-name">InspiCrete</span>
+            <span class="brand-product">Photo Effect</span>
+          </div>
+          <div class="brand-meta-row">
+            <span class="brand-tagline">AI 影像工作台</span>
+            <span class="brand-meta-dot" aria-hidden="true"></span>
+            <span class="brand-version" title="版本 v27.0101 -Alvin">v27.0101 -Alvin</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="undoBtn" data-tooltip="撤销 · Ctrl+Z" aria-label="撤销" disabled>
+          <span class="ms">undo</span>
+        </button>
+        <button class="icon-btn" id="redoBtn" data-tooltip="重做 · Ctrl+Shift+Z" aria-label="重做" disabled>
+          <span class="ms">redo</span>
+        </button>
+        <button class="icon-btn" id="copySettingsBtn" data-tooltip="复制当前调色设置 · Ctrl+Shift+C" aria-label="复制当前调色设置" disabled>
+          <span class="ms">content_copy</span>
+        </button>
+        <button class="icon-btn" id="pasteSettingsBtn" data-tooltip="粘贴调色设置 · Ctrl+Shift+V" aria-label="粘贴调色设置" disabled>
+          <span class="ms">content_paste</span>
+        </button>
+        <span class="top-sep" aria-hidden="true"></span>
+        <button class="btn tonal" id="importBtn">
+          <span class="ms">add_photo_alternate</span><span>导入照片</span>
+        </button>
+        <button class="btn filled" id="exportBtn">
+          <span class="ms">ios_share</span><span>导出</span>
+        </button>
+        <button class="icon-btn" id="themeBtn" data-tooltip="外观与主题" aria-label="外观与主题">
+          <span class="ms">palette</span>
+        </button>
+        <button class="icon-btn" id="languageBtn" data-tooltip="语言" aria-label="语言">
+          <span class="ms">translate</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- ───────────────────────── Navigation rail ───────────────────────── -->
+      <nav class="nav-rail" aria-label="编辑工作区">
+        <div class="rail-items">
+          <button class="rail-item is-active" data-tab="develop" aria-current="page">
+            <span class="rail-pill"><span class="ms">tune</span></span>
+            <span class="rail-label">调色</span>
+          </button>
+          <button class="rail-item" data-tab="masks">
+            <span class="rail-pill"><span class="ms">layers</span></span>
+            <span class="rail-label">蒙版</span>
+          </button>
+          <button class="rail-item" data-tab="presets">
+            <span class="rail-pill"><span class="ms">auto_awesome</span></span>
+            <span class="rail-label">预设</span>
+          </button>
+          <button class="rail-item" data-tab="effects">
+            <span class="rail-pill"><span class="ms">blur_on</span></span>
+            <span class="rail-label">效果</span>
+          </button>
+          <button class="rail-item" data-tab="stack">
+            <span class="rail-pill"><span class="ms">photo_library</span></span>
+            <span class="rail-label">堆栈</span>
+          </button>
+        </div>
+        <div class="rail-bottom">
+          <button class="rail-item rail-mini" id="shortcutsBtn">
+            <span class="rail-pill"><span class="ms">keyboard</span></span>
+            <span class="rail-label">快捷键</span>
+          </button>
+          <button class="rail-item rail-mini" id="aboutBtn">
+            <span class="rail-pill"><span class="ms">info</span></span>
+            <span class="rail-label">关于</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="workspace">
+        <!-- ───────────────────────── Stage column ───────────────────────── -->
+        <section class="stage-column" aria-label="预览与图库">
+          <section class="stage-card" id="stageCard">
+            <div class="stage-toolbar">
+              <div class="stage-heading">
+                <div class="stage-icon"><span class="ms" id="stageIcon">photo</span></div>
+                <div class="stage-heading-text">
+                  <div class="stage-title-row">
+                    <h1 id="stageTitle">选择一张照片</h1>
+                    <span class="status-chip" id="stageChip" hidden><span class="status-dot"></span><span id="stageChipText">AI 蒙版就绪</span></span>
+                  </div>
+                  <p id="stageSub">导入照片，开启你的灵感工作流</p>
+                </div>
+              </div>
+              <div class="stage-actions">
+                <button class="btn tonal sm toggle-btn" id="originalBtn" aria-pressed="false" data-tooltip="查看原图">
+                  <span class="ms">visibility</span><span class="btn-label">原图</span>
+                </button>
+                <button class="btn tonal sm toggle-btn" id="splitBtn" aria-pressed="false" data-tooltip="分屏对比原图">
+                  <span class="ms">compare</span><span class="btn-label">分屏</span>
+                </button>
+                <div class="zoom-control" aria-label="缩放">
+                  <button class="icon-btn sm" id="zoomOutBtn" aria-label="缩小" data-tooltip="缩小">
+                    <span class="ms">zoom_out</span>
+                  </button>
+                  <button class="zoom-label" id="zoomLabel" data-tooltip="双击预览区恢复适应">适应</button>
+                  <button class="icon-btn sm" id="zoomInBtn" aria-label="放大" data-tooltip="放大">
+                    <span class="ms">zoom_in</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-viewport" id="stageViewport">
+              <div class="stage-pattern" aria-hidden="true"></div>
+              <div class="stage-glow stage-glow-a" aria-hidden="true"></div>
+              <div class="stage-glow stage-glow-b" aria-hidden="true"></div>
+
+              <div class="canvas-shell" id="canvasShell" hidden>
+                <canvas id="photoCanvas" aria-label="照片预览"></canvas>
+                <div class="compare-line" id="compareLine" hidden>
+                  <div class="compare-grip"><span class="ms">compare_arrows</span></div>
+                </div>
+                <span class="compare-tag compare-tag-before" id="compareTagBefore">原图</span>
+                <span class="compare-tag compare-tag-after" id="compareTagAfter">调色后</span>
+                <div class="mask-float" id="maskFloat" hidden>
+                  <span class="ms" id="maskFloatIcon">layers</span>
+                  <span id="maskFloatText">人物蒙版</span>
+                </div>
+                <div class="paint-layer" id="paintLayer" hidden>
+                  <div class="brush-cursor" id="brushCursor" aria-hidden="true"></div>
+                </div>
+                <div class="light-layer" id="lightLayer" hidden></div>
+              </div>
+
+              <div class="empty-state" id="emptyState">
+                <h2>选择一张照片</h2>
+                <p class="empty-copy">导入照片，开启你的灵感工作流</p>
+                <div class="empty-actions">
+                  <button class="btn filled large" id="emptyImportBtn">
+                    <span class="ms">add_photo_alternate</span><span>导入照片</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="stage-loader" id="stageLoader" hidden>
+                <div class="loader-ring" aria-hidden="true"></div>
+                <strong id="stageLoaderTitle">正在准备预览</strong>
+                <span id="stageLoaderSub">载入照片与 AI 蒙版…</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="filmstrip-card" aria-label="图库">
+            <div class="filmstrip-head">
+              <span class="ms">photo_library</span>
+              <span class="filmstrip-name">图库</span>
+              <span class="count-pill" id="photoCount">0</span>
+            </div>
+            <div class="film-track" id="filmTrack"></div>
+          </section>
+        </section>
+
+        <!-- ───────────────────────── Inspector ───────────────────────── -->
+        <aside class="inspector" id="inspector" aria-label="调整面板">
+          <div class="inspector-top">
+            <div class="inspector-heading">
+              <h2 id="panelTitle">调色</h2>
+              <p id="panelSubtitle">像 Lightroom 一样，精细掌控光影与色彩</p>
+            </div>
+            <button class="icon-btn tonal" id="resetTabBtn" data-tooltip="重置当前面板" aria-label="重置当前面板">
+              <span class="ms">restart_alt</span>
+            </button>
+          </div>
+
+          <div class="inspector-empty" id="inspectorEmpty" hidden>
+            <strong>等待一张好照片</strong>
+          </div>
+
+          <div class="inspector-scroll" id="inspectorScroll">
+            <!-- Develop -->
+            <section class="tab-panel is-active" id="panel-develop" data-panel="develop">
+              <div class="histogram-card" id="histogramCard">
+                <div class="histogram-head"><span>直方图</span><span class="histogram-chip">RGB</span></div>
+                <div class="histogram-stage" id="histogramStage">
+                  <canvas id="histogramCanvas" width="680" height="184" aria-label="RGB 直方图；左右拖动调整曝光，上下拖动调整对比度"></canvas>
+                  <button type="button" class="histogram-handle histogram-handle-shadow" id="histogramShadowHandle" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-target="shadowCompress" aria-label="暗部压缩">
+                    <span class="ms">brightness_low</span>
+                  </button>
+                  <button type="button" class="histogram-handle histogram-handle-highlight" id="histogramHighlightHandle" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-target="highlightCompress" aria-label="高光压缩">
+                    <span class="ms">brightness_high</span>
+                  </button>
+                  <div class="histogram-drag-bubble" id="histogramDragBubble" hidden></div>
+                </div>
+                <div class="histogram-foot">
+                  <span class="histogram-stat"><span class="hist-key">暗部压缩</span><b id="histShadowValue">0</b></span>
+                  <span class="histogram-stat"><span class="hist-key">高光压缩</span><b id="histHighlightValue">0</b></span>
+                </div>
+                <div class="histogram-hint">拖动直方图：左右调整曝光，上下调整对比度</div>
+              </div>
+              <div class="current-look">
+                <div class="look-icon"><span class="ms">auto_awesome</span></div>
+                <div class="look-copy"><span>当前风格</span><strong id="currentPresetName">原片</strong></div>
+                <button class="btn tonal sm" id="browsePresetsBtn"><span>浏览预设</span></button>
+              </div>
+              <div id="developGroups"></div>
+              <div class="panel-note"><span class="ms">info</span><span>双击任意滑块可复位。所有调整都是非破坏性的，随时可以撤销。</span></div>
+            </section>
+
+            <!-- Masks -->
+            <section class="tab-panel" id="panel-masks" data-panel="masks">
+              <div class="segmented mask-mode-seg" id="maskModeSeg" role="group" aria-label="蒙版模式">
+                <button type="button" class="seg-btn is-selected" data-mode="ai" aria-checked="true"><span class="ms">auto_awesome</span><span>AI 自动</span></button>
+                <button type="button" class="seg-btn" data-mode="manual" aria-checked="false"><span class="ms">brush</span><span>手动扣取</span></button>
+              </div>
+              <div class="switch-row">
+                <div>
+                  <div class="row-title">显示蒙版叠加</div>
+                  <p class="row-desc">在预览中用主题色高亮你选中的蒙版</p>
+                </div>
+                <button class="switch" id="overlaySwitch" role="switch" aria-checked="true" aria-label="显示蒙版叠加"><span class="switch-thumb"></span></button>
+              </div>
+              <div class="ai-cta" id="aiCta">
+                <div class="ai-cta-icon"><span class="ms" id="aiCtaIcon">face_retouching_natural</span></div>
+                <div class="ai-cta-copy">
+                  <strong id="aiCtaTitle">AI 人像自动调色</strong>
+                  <span id="aiCtaDesc">肤色提亮柔化 · 背景压暗虚化</span>
+                </div>
+                <button class="btn filled sm" id="aiCtaBtn"><span class="ms">auto_awesome</span><span>一键应用</span></button>
+              </div>
+              <div class="manual-tools" id="manualTools" hidden></div>
+              <div class="mask-list" id="maskList"></div>
+              <div class="panel-note"><span class="ms">info</span><span id="maskPanelNote">有蒙版后点击卡片可切换局部调整；关闭开关会停用该蒙版。暂时跳过 AI 蒙版的照片可随时在上方生成。</span></div>
+            </section>
+
+            <!-- Presets -->
+            <section class="tab-panel" id="panel-presets" data-panel="presets">
+              <div class="chip-row" id="presetCats"></div>
+              <div class="preset-grid" id="presetGrid"></div>
+              <div class="custom-save">
+                <button class="btn tonal wide" id="savePresetBtn"><span class="ms">bookmark_add</span><span>将当前调色保存为预设</span></button>
+              </div>
+              <div class="panel-note"><span class="ms">auto_awesome</span><span>带有“智能蒙版”标识的预设会联动 AI 蒙版，分别调校主体、背景与肤色。</span></div>
+            </section>
+
+            <!-- Effects -->
+            <section class="tab-panel" id="panel-effects" data-panel="effects">
+              <div class="effect-card" id="hdrCard">
+                <div class="effect-head">
+                  <div class="effect-icon"><span class="ms">hdr_on</span></div>
+                  <div class="effect-copy"><h3>HDR 效果</h3><p>提亮暗部、压低高光，强化局部层次</p></div>
+                  <button class="switch" id="hdrSwitch" role="switch" aria-checked="false" aria-label="HDR 效果开关"><span class="switch-thumb"></span></button>
+                </div>
+                <div class="sliders-slot" id="hdrSliders"></div>
+                <div class="effect-tip"><span class="ms">tips_and_updates</span><span>HDR 使用大范围局部对比与暗部提亮；强度越低越自然，适合逆光与风景。</span></div>
+              </div>
+
+              <div class="effect-card" id="lightsCard">
+                <div class="effect-head">
+                  <div class="effect-icon"><span class="ms">lightbulb</span></div>
+                  <div class="effect-copy"><h3>添加光源</h3><p>放置可拖动的光源，调整范围、色温与强度</p></div>
+                  <button class="btn tonal sm" id="addLightBtn"><span class="ms">add</span><span>添加</span></button>
+                </div>
+                <div class="light-list" id="lightList"></div>
+                <div class="effect-tip"><span class="ms">tips_and_updates</span><span>添加后在画面上拖动圆形标记调整位置；光源以滤色方式叠加，并会保留在导出成片中。</span></div>
+              </div>
+
+              <div class="effect-card" id="bokehCard">
+                <div class="effect-head">
+                  <div class="effect-icon"><span class="ms">blur_on</span></div>
+                  <div class="effect-copy"><h3>镜头虚化</h3><p>模拟大光圈景深，让主体自然突出</p></div>
+                  <button class="switch" id="bokehSwitch" role="switch" aria-checked="false" aria-label="镜头虚化开关"><span class="switch-thumb"></span></button>
+                </div>
+                <div class="segmented" id="bokehMode" role="group" aria-label="虚化模式">
+                  <button class="seg-btn is-selected" data-value="background">背景虚化</button>
+                  <button class="seg-btn" data-value="whole">全图柔焦</button>
+                </div>
+                <div class="sliders-slot" id="bokehSliders"></div>
+                <div class="effect-tip"><span class="ms">tips_and_updates</span><span>背景虚化由 AI 主体蒙版驱动，发丝与轮廓边缘自然过渡。</span></div>
+              </div>
+
+              <div class="effect-card" id="stretchCard">
+                <div class="effect-head">
+                  <div class="effect-icon"><span class="ms">blur_linear</span></div>
+                  <div class="effect-copy"><h3>像素拉伸</h3><p>拖影、双向拉伸与像素排序，制造视觉张力</p></div>
+                  <button class="switch" id="stretchSwitch" role="switch" aria-checked="false" aria-label="像素拉伸开关"><span class="switch-thumb"></span></button>
+                </div>
+                <div class="segmented" id="stretchMode" role="group" aria-label="像素拉伸模式">
+                  <button class="seg-btn is-selected" data-value="oneway">单向拖影</button>
+                  <button class="seg-btn" data-value="twoway">双向拉伸</button>
+                  <button class="seg-btn" data-value="sort">像素排序</button>
+                </div>
+                <div class="sliders-slot" id="stretchSliders"></div>
+                <div class="angle-strip">
+                  <div class="angle-compass"><span class="ms" id="stretchArrow">arrow_forward</span></div>
+                  <div class="angle-copy"><strong>拉伸方向</strong><span id="stretchAngleText">水平向右 · 0°</span></div>
+                </div>
+                <div class="effect-tip"><span class="ms">tips_and_updates</span><span>像素拉伸基于调色后的像素计算，会一并保留在导出的成片中。</span></div>
+              </div>
+            </section>
+
+            <!-- Stack -->
+            <section class="tab-panel" id="panel-stack" data-panel="stack">
+              <div class="stack-hero">
+                <div class="stack-hero-icon"><span class="ms">photo_library</span></div>
+                <div>
+                  <strong>多张照片，合而为一</strong>
+                  <p>降噪、光轨、去除移动物体、HDR 与全景深，一次完成。</p>
+                </div>
+              </div>
+              <div class="stack-section-head">
+                <h3>选择源照片</h3>
+                <div class="stack-pick-actions">
+                  <span class="count-pill" id="stackCount">已选 0 张</span>
+                  <button class="btn text sm" id="stackAllBtn"><span id="stackAllLabel">全选</span></button>
+                </div>
+              </div>
+              <div class="stack-picker" id="stackPicker"></div>
+              <div class="stack-section-head"><h3>合成方式</h3></div>
+              <div class="stack-modes" id="stackModes"></div>
+              <div class="switch-row stack-switch-row">
+                <div>
+                  <div class="row-title">自动对齐</div>
+                  <p class="row-desc">校正手持连拍时的轻微位移</p>
+                </div>
+                <button class="switch" id="alignSwitch" role="switch" aria-checked="true" aria-label="自动对齐"><span class="switch-thumb"></span></button>
+              </div>
+              <button class="btn filled large wide" id="stackRunBtn" disabled>
+                <span class="ms">photo_library</span><span>生成堆栈</span>
+              </button>
+              <p class="stack-hint" id="stackHint">至少选择 2 张照片，堆栈会使用它们的原始像素。</p>
+              <div class="panel-note"><span class="ms">info</span><span>堆栈只读取原始照片，不会改动源照片的调色。生成结果会自动进入图库并重新分析蒙版。</span></div>
+            </section>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── Dialogs ───────────────────────── -->
+  <dialog class="md-dialog" id="importDialog" aria-labelledby="importDialogTitle">
+    <div class="dialog-hero">
+      <div class="dialog-icon"><span class="ms">add_photo_alternate</span></div>
+      <div>
+        <h2 id="importDialogTitle">导入照片</h2>
+        <p>支持 JPG、PNG、WebP、TIFF、BMP 与相机 RAW（DNG / CR2 / CR3 / NEF / ARW / RAF 等），可一次选择多张。照片只保存在本机。</p>
+      </div>
+    </div>
+    <div class="import-option">
+      <div class="import-option-copy">
+        <div class="row-title">暂时跳过 AI 蒙版</div>
+        <p class="row-desc">先快速导入并调色、套用预设与效果。之后可以在「蒙版」面板为单张照片生成 AI 蒙版，再使用局部调色与人像自动优化。</p>
+      </div>
+      <button type="button" class="switch" id="skipMasksSwitch" role="switch" aria-checked="false" aria-label="暂时跳过 AI 蒙版"><span class="switch-thumb"></span></button>
+    </div>
+    <p class="dialog-note" id="importSkipNote">不跳过时会立即生成人物、主体、皮肤、天空等蒙版，分析可能需要数秒。</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn text" id="importCancel">取消</button>
+      <button type="button" class="btn filled" id="importChooseBtn"><span class="ms">folder_open</span><span>选择照片</span></button>
+    </div>
+  </dialog>
+
+  <dialog class="md-dialog" id="exportDialog" aria-labelledby="exportTitle">
+    <div class="dialog-hero">
+      <div class="dialog-icon"><span class="ms">ios_share</span></div>
+      <div>
+        <h2 id="exportTitle">导出照片</h2>
+        <p>以高画质保存当前调色、蒙版与效果。原始照片不会被覆盖。</p>
+      </div>
+    </div>
+    <div class="export-summary">
+      <img id="exportThumb" alt="" src="">
+      <div class="export-summary-copy">
+        <strong id="exportName">—</strong>
+        <span id="exportDims">—</span>
+      </div>
+      <span class="export-badge"><span class="ms">verified</span>原图已保留</span>
+    </div>
+    <div class="dialog-section">
+      <label class="dialog-label">文件格式</label>
+      <div class="segmented" id="exportFormat" role="group" aria-label="文件格式">
+        <button type="button" class="seg-btn is-selected" data-value="jpeg">JPEG</button>
+        <button type="button" class="seg-btn" data-value="png">PNG</button>
+      </div>
+    </div>
+    <div class="dialog-section" id="qualityField">
+      <div class="dialog-label-row"><label class="dialog-label" for="exportQuality">JPEG 画质</label><span class="value-pill" id="exportQualityValue">92</span></div>
+      <input class="range" type="range" id="exportQuality" min="60" max="100" step="1" value="92" style="--pct:80%">
+    </div>
+    <div class="dialog-section">
+      <label class="dialog-label">输出尺寸</label>
+      <div class="segmented" id="exportSize" role="group" aria-label="输出尺寸">
+        <button type="button" class="seg-btn is-selected" data-value="original">原始</button>
+        <button type="button" class="seg-btn" data-value="4k">4K</button>
+        <button type="button" class="seg-btn" data-value="2k">2K</button>
+        <button type="button" class="seg-btn" data-value="1600">1600</button>
+      </div>
+      <p class="dialog-note" id="exportSizeNote">保持拍摄分辨率，最长边不超过 6000 像素。</p>
+    </div>
+    <p class="dialog-note export-wait-note">带有镜头虚化或像素拉伸的高分辨率成片，服务端重新渲染可能需要数十秒，请保持页面开启。</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn text" id="exportCancel">取消</button>
+      <button type="button" class="btn filled" id="exportConfirm"><span class="ms">download</span><span id="exportConfirmLabel">导出照片</span></button>
+    </div>
+  </dialog>
+
+  <dialog class="md-dialog" id="themeDialog" aria-labelledby="themeTitle">
+    <div class="dialog-hero">
+      <div class="dialog-icon"><span class="ms">palette</span></div>
+      <div>
+        <h2 id="themeTitle">外观与主题</h2>
+        <p>Material You 3 动态色彩。选择你此刻的灵感色，让整个界面随之呼吸。</p>
+      </div>
+    </div>
+    <div class="dialog-section">
+      <label class="dialog-label">外观模式</label>
+      <div class="segmented" id="themeMode" role="group" aria-label="外观模式">
+        <button type="button" class="seg-btn" data-value="light"><span class="ms">light_mode</span>浅色</button>
+        <button type="button" class="seg-btn" data-value="dark"><span class="ms">dark_mode</span>深色</button>
+        <button type="button" class="seg-btn is-selected" data-value="system"><span class="ms">contrast</span>跟随系统</button>
+      </div>
+    </div>
+    <div class="dialog-section">
+      <label class="dialog-label">主题色</label>
+      <div class="seed-grid" id="seedGrid"></div>
+    </div>
+    <div class="dialog-links">
+      <button type="button" class="btn text sm" id="openShortcutsFromTheme"><span class="ms">keyboard</span><span>键盘快捷键</span></button>
+      <button type="button" class="btn text sm" id="openAboutFromTheme"><span class="ms">info</span><span>关于 InspiCrete</span></button>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn filled" id="themeDone">完成</button>
+    </div>
+  </dialog>
+
+  <dialog class="md-dialog language-dialog" id="languageDialog" aria-labelledby="languageTitle">
+    <div class="dialog-hero">
+      <div class="dialog-icon"><span class="ms">translate</span></div>
+      <div>
+        <h2 id="languageTitle">应用语言</h2>
+        <p>选择界面语言；设置会保存在此浏览器中，切换后页面会自动刷新。</p>
+      </div>
+    </div>
+    <div class="language-grid" id="languageList" role="radiogroup" aria-label="应用语言"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn text" id="languageClose">关闭</button>
+    </div>
+  </dialog>
+
+  <dialog class="md-dialog" id="presetDialog" aria-labelledby="presetDialogTitle">
+    <div class="dialog-hero">
+      <div class="dialog-icon"><span class="ms">bookmark_add</span></div>
+      <div>
+        <h2 id="presetDialogTitle">保存调色预设</h2>
+        <p>把当前的调色、蒙版调整与效果保存起来，下次一键复用。</p>
+      </div>
+    </div>
+    <div class="dialog-section">
+      <label class="dialog-label" for="presetNameInput">预设名称</label>
+      <input class="text-field" id="presetNameInput" type="text" maxlength="24" placeholder="例如：我的夏日人像" autocomplete="off">
+      <p class="dialog-note" id="presetSaveHint">预设会保存在当前浏览器中，不会上传到任何服务器。</p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn text" id="presetCancel">取消</button>
+      <button type="button" class="btn filled" id="presetSaveBtn"><span class="ms">bookmark_add</span><span>保存预设</span></button>
+    </div>
+  </dialog>
+
+  <dialog class="md-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="about-hero">
+      <div>
+        <h2 id="aboutTitle"><span class="about-title-main">InspiCrete</span><span class="about-title-sub">Photo Effect</span></h2>
+        <div class="about-version">AI 影像工作台 · v27.0101 -Alvin</div>
+      </div>
+    </div>
+    <p class="about-copy">一间装进浏览器里的私人光影工作室。支持相机 RAW 导入，用 AI 自动抠出人像、主体与天空蒙版，也可以手动扣取、拉出线性 / 径向渐变，或稍后生成；从 Lightroom 风格的色调曲线、混色器与三向色彩分级，到 HDR、可拖动光源、镜头虚化与像素拉伸，为创意留出更大的空间。</p>
+    <div class="about-grid">
+      <div class="about-tile"><span class="ms">layers</span><strong>智能与手动蒙版</strong><span>AI 自动、稍后生成、画笔、线性 / 径向渐变</span></div>
+      <div class="about-tile"><span class="ms">tune</span><strong>专业调色</strong><span>全局调整、色调曲线、混色器、色彩分级</span></div>
+      <div class="about-tile"><span class="ms">blur_on</span><strong>光影与效果</strong><span>可拖动光源、HDR、镜头虚化、像素效果</span></div>
+      <div class="about-tile"><span class="ms">photo_library</span><strong>图像堆栈</strong><span>平均值、光轨、中间值、曝光融合、焦点</span></div>
+    </div>
+    <div class="about-tech">
+      <span>Python</span><span>ONNX Runtime</span><span>OpenCV</span><span>LibRaw</span><span>NumPy</span><span>Canvas 2D</span><span>Vanilla JS</span><span>Material You 3</span>
+    </div>
+    <p class="about-credit">字体 Roboto 与 Material Symbols 以 Apache License 2.0 授权内置。Crafted with care by Alvin.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn filled" id="aboutClose">开始创作</button>
+    </div>
+  </dialog>
+
+  <dialog class="md-dialog" id="shortcutsDialog" aria-labelledby="shortcutsTitle">
+    <div class="dialog-hero">
+      <div class="dialog-icon"><span class="ms">keyboard</span></div>
+      <div>
+        <h2 id="shortcutsTitle">键盘快捷键</h2>
+        <p>把手放在键盘上，让调整更快一点。</p>
+      </div>
+    </div>
+    <div class="shortcut-list">
+      <div><span>导入照片</span><kbd>Ctrl</kbd><kbd>O</kbd></div>
+      <div><span>导出照片</span><kbd>Ctrl</kbd><kbd>E</kbd></div>
+      <div><span>撤销 / 重做</span><kbd>Ctrl</kbd><kbd>Z</kbd><i>/</i><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></div>
+      <div><span>复制 / 粘贴调色设置</span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>C</kbd><i>/</i><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>V</kbd></div>
+      <div><span>切换原图</span><kbd>B</kbd></div>
+      <div><span>分屏对比</span><kbd>C</kbd></div>
+      <div><span>显示 / 隐藏蒙版叠加</span><kbd>M</kbd></div>
+      <div><span>预览区适应 / 放大 / 缩小</span><kbd>0</kbd><kbd>+</kbd><kbd>−</kbd></div>
+      <div><span>关闭对话框</span><kbd>Esc</kbd></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn filled" id="shortcutsClose">知道了</button>
+    </div>
+  </dialog>
+
+  <dialog class="md-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-hero">
+      <div class="dialog-icon error"><span class="ms">delete</span></div>
+      <div>
+        <h2 id="confirmTitle">移除这张照片？</h2>
+        <p id="confirmCopy">照片及其 AI 蒙版将从图库中移除，此操作无法撤销。</p>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn text" id="confirmCancel">取消</button>
+      <button type="button" class="btn filled error" id="confirmOk">移除照片</button>
+    </div>
+  </dialog>
+
+  <!-- ───────────────────────── Overlays ───────────────────────── -->
+  <div class="busy-overlay" id="busyOverlay" hidden role="alertdialog" aria-live="polite" aria-label="处理中">
+    <div class="busy-card">
+      <div class="busy-spinner" aria-hidden="true"><span class="ms">auto_awesome</span></div>
+      <strong id="busyTitle">正在处理</strong>
+      <span id="busySub">请稍候…</span>
+      <div class="busy-bar"><span id="busyBar"></span></div>
+    </div>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay" hidden aria-hidden="true">
+    <div class="drop-card">
+      <div class="drop-icon"><span class="ms">add_photo_alternate</span></div>
+      <strong>松开以导入照片</strong>
+      <span>支持 JPG · PNG · WebP · TIFF · BMP · RAW，自动生成 AI 蒙版</span>
+    </div>
+  </div>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <span class="ms" id="snackbarIcon">check_circle</span>
+    <span id="snackbarText"></span>
+    <button id="snackbarAction" hidden></button>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/tiff,image/bmp,.dng,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.raf,.orf,.rw2,.pef,.srw,.3fr,.erf,.kdc,.dcr,.x3f,.iiq,.rwl,.raw,.mef,.mos,.mrw" multiple hidden>
+
+  <noscript>
+    <div class="noscript">InspiCrete PhotoEffect 需要启用 JavaScript 才能运行。</div>
+  </noscript>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
