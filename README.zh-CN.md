@@ -2,6 +2,8 @@
 
 本地优先的浏览器 AI 照片编辑工具：支持 RAW、AI 蒙版、专业调色、创意效果与多图堆栈。
 
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.jp.md)
+
 <div align="center">
   <img src="static/icon.png" width="112" alt="InspiCrete PhotoEffect 应用图标">
   <h1>InspiCrete PhotoEffect</h1>
