@@ -1,5 +1,9 @@
 # InspiCrete-PhotoEffect
+
 Local-first AI photo editing in your browser: RAW, AI masks, pro color grading, creative effects, and image stacking.
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.jp.md)
+
 <div align="center">
   <h1>InspiCrete PhotoEffect</h1>
   <p><strong>A local AI photo studio, right in your browser</strong></p>
